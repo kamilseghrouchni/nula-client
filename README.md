@@ -1,398 +1,137 @@
 <div align="center">
-  <img src="./public/gifs/nula_home_1080.gif" alt="NulaLabs - AI-powered lab notebook" width="100%">
+  <img src="./docs/media/banner.png" alt="Nula Labs" width="640">
+
+  <p><b>An AI lab notebook for biologists, built on the Model Context Protocol.</b></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v1.0-blue?style=for-the-badge" alt="Version v1.0"/>
-    <a href="https://github.com/kamilseghrouchni/nula-client/stargazers">
-      <img src="https://img.shields.io/github/stars/kamilseghrouchni/nula-client?style=for-the-badge&logo=github&color=yellow" alt="GitHub Stars"/>
-    </a>
-    <a href="https://github.com/kamilseghrouchni/nula-client/blob/main/LICENSE">
-      <img src="https://img.shields.io/badge/license-MIT-green.svg?style=for-the-badge" alt="License"/>
-    </a>
+    <img src="https://img.shields.io/badge/status-prototype%20%C2%B7%20not%20maintained-lightgrey?style=flat-square" alt="Status: prototype, not maintained"/>
+    <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js" alt="Next.js 16"/>
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/>
+    <img src="https://img.shields.io/badge/MCP-client%20%2B%20gateway-6D33A6?style=flat-square" alt="MCP client and gateway"/>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT license"/></a>
   </p>
-
-  <p>
-    <a href="https://nextjs.org">
-      <img src="https://img.shields.io/badge/Next.js-16.0-black?style=flat-square&logo=next.js" alt="Next.js"/>
-    </a>
-    <a href="https://react.dev">
-      <img src="https://img.shields.io/badge/React-19.0-61DAFB?style=flat-square&logo=react" alt="React"/>
-    </a>
-    <a href="https://www.typescriptlang.org/">
-      <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript" alt="TypeScript"/>
-    </a>
-    <a href="https://modelcontextprotocol.io">
-      <img src="https://img.shields.io/badge/MCP-2024--11--05-purple?style=flat-square" alt="MCP"/>
-    </a>
-  </p>
-
 </div>
 
----
-
-## See It In Action
-
-### Full Workflow Demo: Longevity Pathway Analysis
+Nula Labs lets a scientist ask a research question in plain language and get an answer grounded in real tool calls. The agent finds the right tools across many MCP servers, runs them, plots the results, and keeps a record of every step so the analysis can be checked and reused.
 
 <div align="center">
-  <img src="./public/gifs/longevity_1080.gif" alt="Longevity Pathway Analysis Demo" width="100%">
+  <img src="./docs/media/demo-longevity.gif" alt="Demo: asking for the most promising druggable pathways in longevity research" width="820">
+  <p><sub>"What are the hottest druggable pathways for longevity?" The agent discovers tools across the BioContextAI servers, queries longevity databases such as OpenGenes through code, writes the answer, and saves the charts to the lab notebook.</sub></p>
 </div>
 
-**Query:** "What are the top 5 hottest druggable pathways for longevity?"
+## Why I built it
 
-**What NulaLabs does**:
-1. Queries OpenGenes database → longevity genes and lifespan experiments
-2. Queries SynergyAge database → genetic synergy and aging research
-3. Searches PubMed → recent articles on longevity pathways
-4. Searches clinical trials → aging-related mechanisms
-5. Generates visual report → ranked by lifespan extension potential
+Nula Labs is the prototype that came out of Nula Biosciences, a side project I ran in 2025 to find a real problem in translational research before writing any code. I mapped six scientist profiles, ranked them by pain, budget and speed of adoption, and reached out to 20 to 30 translational scientists, automating part of that outreach along the way.
 
-**Tools used**: OpenGenes, SynergyAge, PubMed, ClinicalTrials.gov
-**Result**: Publication-ready analysis saved to lab notebook
+My starting hypothesis was that translational scientists sit on biomarker and assay data they cannot explore on their own. The interviews added a sharper pain: the time spent cleaning and aligning data before any analysis can start. And when I looked for an MCP server that could run biomarker study analytics, I found none. Nula Labs was my bet on that gap: give a generalist model well chosen scientific tools, and wrap the work in a notebook that a scientist can audit.
 
-### Access to 27+ MCP Servers from BioContextAI Registry
+## What it does
 
-<div align="center">
-  <img src="./public/biocontext/biocontext.png" alt="BioContext Registry - 27 Auto-Install Servers" width="800"/>
-</div>
+| | |
+|---|---|
+| **Many MCP servers, one chat** | Connects to MCP servers over HTTP, SSE and STDIO at the same time, namespaces their tools by server, and keeps working when one server is down. |
+| **Code mode** | The model gets a single `execute_code` tool instead of hundreds of tool schemas. It writes JavaScript that calls `search_tools()` to find what it needs and then calls those tools, inside a Node VM. |
+| **Tools, resources and prompts** | Uses all three MCP primitives, and shows resource reads and prompt fetches in the chat next to tool calls. |
+| **Lab notebook** | Every chart is a small Recharts component run in a sandbox that only allows React and Recharts. Charts are kept in a gallery and download as PNG or SVG. |
+| **Workflow view** | Builds a graph of the analysis from the conversation, with a phase and a one line insight for each step. |
+| **Plans** | The agent can propose a step by step analysis plan that runs with one click (or Cmd+Enter). |
+| **Long sessions** | Anthropic prompt caching on the system prompt and history, automatic summarization of older turns past about 30k tokens, and a session context that tells the model which datasets are loaded and which tools already ran. |
 
-**NulaLabs automatically connects to all 27 installable servers:**
-- 1045+ tools across genomics, proteomics, clinical trials, pharmacology
-- Auto-updates from biocontext.ai registry
-- One Docker command → full access
-
-### More Research Examples
+<table>
+  <tr>
+    <td><img src="./docs/media/workflow.jpg" alt="Workflow view" width="100%"></td>
+    <td><img src="./docs/media/notebook.jpg" alt="Lab notebook view" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Workflow view</sub></td>
+    <td align="center"><sub>Lab notebook</sub></td>
+  </tr>
+</table>
 
 <details>
-<summary><b>Sleep Analysis (SleepyRat)</b></summary>
-
+<summary><b>Second demo: EEG sleep stage analysis on a remote MCP server</b></summary>
+<br>
 <div align="center">
-  <img src="./public/gifs/sleepyrat.gif" alt="SleepyRat Integration" width="800"/>
+  <img src="./docs/media/demo-sleep-eeg.gif" alt="Demo: sleep stage analysis through the SleepyRat MCP server" width="720">
 </div>
 
-Query EEG data → Statistical analysis → Publication-ready charts
-
+The same client pointed at SleepyRat, a remote MCP server for sleep data. The agent lists projects and files, pulls sleep stage statistics for a demo recording, and plots the stage distribution and hourly ratios.
 </details>
 
----
+## How it works
 
-## Quick Start
-
-**Get all 230+ tools running in 3 steps:**
-
-### 1. Build and Run the MCP Hub
-```bash
-cd mcp-hub
-docker build -t mcp-hub .
-docker run -p 9000:9000 mcp-hub
+```
+ Browser  (Next.js 16, React 19)
+   chat · workflow graph · lab notebook · plans
+        │  streamed UI messages
+        ▼
+ /api/chat  (Vercel AI SDK, Claude)
+   system prompt + session context
+   prompt caching, summarization
+   execute_code ──────► Node VM
+                          │  search_tools(), tool calls
+                          ▼
+                    mcp-use client
+          ┌───────────────┼────────────────┐
+          ▼               ▼                ▼
+   MCP Hub (SSE)     remote HTTP       local STDIO
+   FastMCP gateway   servers           servers
+   over BioContextAI
+   registry servers
 ```
 
-### 2. Run NulaLabs
+The **MCP Hub** in [`mcp-hub/`](./mcp-hub) is a Docker image that downloads the [BioContextAI registry](https://biocontext.ai/registry), installs every server that ships an install config, and mounts each one behind a single FastMCP gateway on port 9000. The server table in [`mcp-hub/README.md`](./mcp-hub/README.md) lists 23 servers and about 230 tools, covering STRING, UniProt, Reactome, PDBe, PubChem, ClinicalTrials.gov, Ensembl VEP, PubMed and more.
+
+## Engineering notes
+
+Most of the work went into making a model behave well against a large, uneven tool surface. The problems worth writing down:
+
+1. **Empty tool schemas.** Anthropic rejected calls to tools that take no parameters when their schema carried `additionalProperties: false`. Dropping the field for empty schemas fixed it. [Write up](./docs/ANTHROPIC_SCHEMA_FIX.md)
+2. **Schemas lost in the gateway.** The first gateway rewrote parameter names and broke calls to backend servers. Mounting each backend as a FastMCP proxy kept the original schemas intact. [Code](./mcp-hub/gateway.py), [hub design](./docs/MCP_BIOCONTEXT_INTEGRATION.md)
+3. **Transports disagree.** STDIO and HTTP servers came back through the AI SDK in different message shapes. A small normalizer gives the UI one shape for every tool call. [Write up](./docs/MCP_UNIFIED_APPROACH.md)
+4. **Invented tools.** The model sometimes called tools that did not exist: first because the system prompt still named outdated tools ([write up](./docs/SYSTEM_PROMPT_TOOL_FIX.md)), later because hundreds of tools were in play. The lasting fix was code mode plus a strict rule: discover with `search_tools()` before calling anything, and follow a recovery protocol instead of retrying the same failing call. [Prompt](./src/lib/prompts/system.ts)
+
+## Quick start
+
+Requirements: Docker, Node.js 20 or newer, and an [Anthropic API key](https://console.anthropic.com).
+
 ```bash
 git clone https://github.com/kamilseghrouchni/nula-client.git
 cd nula-client
-npm install
-echo "ANTHROPIC_API_KEY=your-key" > .env
-npm run dev
-```
 
-### 3. Open and explore
-```
-http://localhost:3000
-```
+# 1. Build and run the MCP Hub (the first run installs all servers, about 5 to 10 minutes)
+docker build -t mcp-hub ./mcp-hub
+docker run -p 9000:9000 mcp-hub
 
-**Requirements**: Docker, Node.js 20+, [Anthropic API key](https://console.anthropic.com)
-
----
-
-## What is NulaLabs?
-
-An AI-powered lab notebook built on top of the amazing [BioContextAI Registry](https://biocontext.ai/registry).
-
-**Core Features**:
-- 📊 **Interactive visualizations** - Generate and save publication-ready charts
-- 🔬 **Workflow tracking** - Auto-generated audit trail of your analysis
-- 📚 **Gallery view** - All results organized and downloadable
-- 🤖 **AI-guided analysis** - Strategic plans for complex multi-step workflows
-
-**Built on excellence**: Leverages 230+ tools from the BioContextAI ecosystem, combining them with local control and lab notebook features.
-
-**Powered by**: [BioContextAI Registry](https://biocontext.ai/registry) • Claude Sonnet 4.5 • [mcp-use](https://github.com/mcp-use/mcp-use) • Runs locally
-
----
-
-## Building on Top of Great Work
-
-NulaLabs builds on the excellent foundation provided by [BioContextAI](https://biocontext.ai) and the broader MCP ecosystem.
-
-### BioContextAI: The Foundation
-
-**[BioContextAI](https://biocontext.ai)** created an incredible registry of 27+ biotech MCP servers with 1045+ tools. Their work makes biotech research accessible through AI. We're grateful for their pioneering efforts in bringing MCP to biomedical research.
-
-<div align="center">
-  <img src="./public/biocontext/biocontext.png" alt="BioContext Registry - 27 Auto-Install Servers" width="700"/>
-</div>
-
-### What NulaLabs Adds
-
-While **BioContext Chat** provides instant access (no setup required), NulaLabs extends this foundation with:
-
-**Lab Notebook Features:**
-- 📊 Interactive workflow visualization with auto-generated audit trails
-- 📚 Artifact gallery - save and download all visualizations
-- 🧠 Strategic planning system with step-by-step execution
-- 📈 Publication-ready charts with consistent styling
-
-**Local Control:**
-- 🔑 Your own Claude API key (no rate limits)
-- 💾 Local data storage and processing
-- ⚙️ Full access to all 27 registry servers simultaneously
-- 🐳 Docker-based deployment for reproducibility
-
-**Perfect for:**
-- Researchers who need local data control
-- Teams building reproducible analysis pipelines
-- Labs requiring comprehensive audit trails
-- Anyone wanting the full power of the registry locally
-
-| Feature | BioContext Chat | NulaLabs |
-|---|---|---|
-| **Setup** | None (instant) | One Docker command |
-| **Tools** | 8 tools (curated) | 230+ tools (full registry) |
-| **Model** | Shared (rate-limited) | Your Claude API |
-| **Interface** | Web chat | AI-powered lab notebook |
-| **Best For** | Quick queries | Research workflows |
-
----
-
-## Features
-
-### 🧬 230+ Biotech Tools, Auto-Connected
-Single Docker container → all BioContext Registry servers
-- PubMed, UniProt, STRING, Reactome, PDB, ClinicalTrials.gov, and more
-- Auto-updates from biocontext.ai/mcp.json
-- Smart routing with automatic tool-to-server mapping
-
-### 📊 Lab Notebook Features
-
-**Workflow tracking**
-
-<div align="center">
-  <img src="./public/gifs/nula_worflow.gif" alt="Workflow Tracking" width="700"/>
-</div>
-
-- Auto-generated analysis audit trail
-- Phase detection (Data Loading → QC → Analysis → Viz)
-- Click nodes to see details, artifacts, reasoning
-
-**Gallery view**
-
-<div align="center">
-  <img src="./public/features/nula_notebook.png" alt="Lab Notebook Gallery" width="700"/>
-</div>
-
-- All visualizations in one scrollable gallery
-- Download as PNG, SVG, or HTML
-- Never lose a generated plot
-
-**Strategic plans**
-
-<div align="center">
-  <img src="./public/features/nula_plan.png" alt="Strategic Plans" width="700"/>
-</div>
-
-- AI generates step-by-step analysis roadmaps
-- One-click execution (Build button or Cmd+Enter)
-- Plan caching for later reference
-
-**Interactive visualizations**
-- Recharts-based plots, no coding required
-- Publication-ready with consistent color palette
-- Hover tooltips, zoom, responsive sizing
-
-### 💰 90% Cost Reduction
-- Anthropic prompt caching: 5k → 500 tokens per follow-up
-- Auto-summarization: 40k → 7k tokens when needed
-- Session context: prevents redundant tool calls
-
-### 🛠️ Code Execution Engine
-- JavaScript VM with MCP tool access
-- Tool discovery: `search_tools(query)`
-- Multi-server orchestration in one script
-
-### 🔌 Multi-Server Support & Code Execution
-
-Built on [mcp-use](https://github.com/mcp-use/mcp-use) for seamless multi-server orchestration:
-
-**JavaScript Execution Engine**
-- Run custom scripts with MCP tool access
-- `search_tools(query)` - discover tools across all servers
-- Orchestrate multiple servers in a single script
-- Full JavaScript VM with async/await support
-
-**Multi-Server Management**
-- Connect unlimited servers simultaneously
-- Graceful degradation - system continues if one server fails
-- HTTP + STDIO + SSE transports
-- One config file → all servers connected
-
-**vs Manual Configuration:**
-```typescript
-// Manual approach: configure each server separately
-// mcp-use approach: one config, all servers auto-connected
+# 2. In a second terminal, point the client at the hub
+cat > mcp-config.json <<'EOF'
 {
   "mcpServers": {
-    "server1": { "url": "https://api1.com" },
-    "server2": { "url": "https://api2.com" }
+    "biocontext-hub": { "transport": "sse", "url": "http://localhost:9000/sse" }
   }
 }
-```
-All tools merged, namespaced, ready to use.
+EOF
+cp .env.example .env   # then set ANTHROPIC_API_KEY
 
----
-
-## How It Works
-
-```
-You ask a question
-       ↓
-NulaLabs (Next.js lab notebook)
-       ↓
-Claude Sonnet 4.5
-       ↓
-MCP Hub (Docker) ← Auto-fetches 27+ servers from biocontext.ai
-       ↓
-230+ biotech tools
-       ↓
-Results saved to your lab notebook
+# 3. Run the app
+npm install
+npm run dev            # http://localhost:3000
 ```
 
-No configuration. No manual server setup.
+To add your own servers, see [`mcp-config.example.json`](./mcp-config.example.json). It shows HTTP, STDIO with `npx`, and STDIO with `uv`.
 
----
+## Status
 
-## MCP Hub Details
+Nula Labs is a finished prototype. I built it between November and early December 2025 and I am not maintaining it. Known limits:
 
-After running the MCP Hub, verify it's working:
+* Anthropic models only.
+* No authentication. It is meant to run on your own machine with your own key.
+* Workflow phases come from keyword rules, so a step is sometimes labelled with the wrong phase (you can see one in the workflow screenshot above).
 
-```bash
-# Check the SSE endpoint
-curl http://localhost:9000/sse
-# Should return: event: endpoint, data: /messages/?session_id=...
-```
+If I picked it up again, I would start by scoring the agent on a public benchmark for biological data analysis such as [BixBench](https://github.com/Future-House/BixBench), and then test whether a small model tuned on a few specific tools beats a large generalist on those tasks.
 
-**How it works**:
-1. Downloads https://biocontext.ai/mcp.json
-2. Installs servers via `uv tool install` / `npm install -g`
-3. Gateway exposes all tools on port 9000
+## Credits
 
-**Architecture:**
+Built by [Kamil Seghrouchni](https://github.com/kamilseghrouchni) on top of [BioContextAI](https://biocontext.ai) ([Nature Biotechnology, 2025](https://doi.org/10.1038/s41587-025-02900-9)), [mcp-use](https://github.com/mcp-use/mcp-use), [FastMCP](https://github.com/jlowin/fastmcp), the [Vercel AI SDK](https://ai-sdk.dev) and [Anthropic Claude](https://www.anthropic.com).
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                     Docker Container                          │
-│                                                               │
-│  ┌──────────────────────────────────────────────────────────┐│
-│  │                   MCP Gateway (FastMCP)                  ││
-│  │                                                          ││
-│  │   • Aggregates tools from all servers                    ││
-│  │   • Routes tool calls to correct backend                 ││
-│  │   • Exposes unified SSE endpoint on port 9000            ││
-│  └────────┬─────────┬─────────┬─────────┬──────────────────┘│
-│           │         │         │         │                    │
-│      ┌────▼───┐ ┌───▼───┐ ┌───▼───┐ ┌───▼───┐              │
-│      │PubMed  │ │UniProt│ │STRING │ │ ...   │              │
-│      │(uvx)   │ │(uvx)  │ │(remote)│ │(27+)  │              │
-│      └────────┘ └───────┘ └───────┘ └───────┘              │
-│                                                               │
-└──────────────────────────────────────────────────────────────┘
-```
-
-**Environment variables**: See [mcp-hub/README.md](./mcp-hub/README.md) for details
-
----
-
-## Documentation
-
-**Project docs**:
-- [MCP Hub Details](./mcp-hub/README.md) - Docker deployment, architecture
-- [BioContext Integration](./docs/MCP_BIOCONTEXT_INTEGRATION.md) - Registry connection
-- [Developer Guide](./CLAUDE.md) - Full project architecture
-
-**External**:
-- [BioContextAI Registry](https://biocontext.ai/registry) - Browse available servers
-- [Model Context Protocol](https://modelcontextprotocol.io) - MCP specification
-- [mcp-use Framework](https://github.com/mcp-use/mcp-use) - Multi-server orchestration
-
----
-
-## Roadmap
-
-### v1.x - Multi-Model Support
-- **Provider Flexibility**
-  - Add support for OpenAI, Google Gemini, and other providers
-  - Currently Anthropic-only; expanding to model-agnostic architecture
-  - UI provider switcher for easy model selection
-  - Cost comparison across providers
-- **Search Tool Enhancement**
-  - Make search functionality model-agnostic
-  - Support multiple AI providers in search interface
-
-### v2.0 - Specialized Bio-Agents
-- **BioMini**
-  - Domain-specific AI agents for biotech tasks
-  - Faster, cheaper specialized reasoning
-  - Expert-level bioanalysis performance
-- **UI Polish**
-  - Consistent workflow visualization elements
-  - Better step labeling and summarization
-  - Improved artifact gallery UI
-  - Enhanced mobile responsiveness
-
-### v3.0 - Hosted Platform
-- **Cloud Deployment**
-  - Managed hosting option
-  - Pre-configured MCP servers
-  - No local setup required
-- **Team Features**
-  - Shared lab notebooks
-  - Collaborative workflows
-  - Access control and permissions
-- **Advanced MCP Ecosystem**
-  - Custom MCP server templates
-  - Domain-specific server library
-  - Cookiecutter templates for rapid development
-
-[Track progress on GitHub Issues →](https://github.com/kamilseghrouchni/nula-client/issues)
-
----
-
-## Contributing
-
-Found a bug? Want a feature? [Open an issue](https://github.com/kamilseghrouchni/nula-client/issues) or submit a PR.
-
-```bash
-git clone https://github.com/kamilseghrouchni/nula-client.git
-git checkout -b feature/my-feature
-# make changes
-git commit -m "feat: add new feature"
-git push
-```
-
-**Guidelines**: TypeScript, follow existing patterns, test with multiple servers
-
----
-
-## Acknowledgments
-
-Built with [Next.js](https://nextjs.org), [Anthropic Claude](https://anthropic.com), [mcp-use](https://github.com/mcp-use/mcp-use), [BioContextAI](https://biocontext.ai), and other open-source tools.
-
-**Citation**: BioContextAI was featured in [Nature Biotechnology](https://doi.org/10.1038/s41587-025-02900-9) as "a community hub for agentic biomedical systems."
-
----
-
-<div align="center">
-
-**Built for the research community**
-
-</div>
+Released under the [MIT License](./LICENSE).

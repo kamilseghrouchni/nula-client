@@ -82,7 +82,7 @@ The core architecture revolves around MCP (Model Context Protocol) integration:
   - Environment variable interpolation: `${SLEEPYRAT_TOKEN}` replaced at runtime
   - Supports both STDIO (local) and HTTP (remote) transports
 
-- **Multi-MCP Client Manager**: `src/lib/mcp/multiClient.ts`
+- **MCP Client**: `src/lib/mcp/mcpClient.ts` (built on `mcp-use`)
   - Manages connections to MULTIPLE MCP servers simultaneously
   - Graceful degradation: continues if one server fails
   - Tool namespacing: tools prefixed with server name (e.g., `sleepyrat__analyze`)
@@ -100,7 +100,7 @@ The core architecture revolves around MCP (Model Context Protocol) integration:
   - Receives messages as `UIMessage[]` from client
   - Initializes multi-MCP client manager if not already connected
   - Loads and merges tools from ALL connected MCP servers
-  - Uses AI SDK's `streamText` with Claude Sonnet 4
+  - Uses AI SDK's `streamText` with Claude (`ANTHROPIC_MODEL`, default `claude-sonnet-4-5`)
   - **Anthropic Prompt Caching**: Caches system prompt and conversation history as ephemeral
   - **Token Management**: Automatic summarization when context exceeds limits
   - **Session Context**: Injects loaded datasets and tool history into system prompt
@@ -116,9 +116,9 @@ The core architecture revolves around MCP (Model Context Protocol) integration:
   - Dynamic context injection: loaded datasets, previous tool calls
 
 - **Conversation Summarization**: `src/lib/summarization/summarizer.ts`
-  - Automatically detects when token count exceeds limits (100k tokens)
+  - Automatically detects when token count exceeds limits (30k tokens, see `TOKEN_THRESHOLDS`)
   - Uses Claude Haiku for fast, cost-effective summarization
-  - Keeps recent messages (last 10) intact for context continuity
+  - Keeps recent messages (last 5) intact for context continuity
   - Injects summary as synthetic system message
   - Token counting via `src/lib/utils/tokenCounter.ts`
 
@@ -399,21 +399,21 @@ Current servers:
 ## Key Dependencies
 
 ### Core Framework
-- `next` (16.1.2): Next.js framework with App Router
-- `react` + `react-dom` (19.0.0): Latest React with React Compiler
-- `typescript` (5.7.3): Type safety
+- `next` (16.0.0): Next.js framework with App Router
+- `react` + `react-dom` (19.2.0): Latest React with React Compiler
+- `typescript` (5.x): Type safety
 
 ### AI & MCP Integration
-- `ai` (4.0.28): Vercel AI SDK for streaming
-- `@ai-sdk/anthropic` (1.0.14): Anthropic provider for Claude
-- `@ai-sdk/react` (1.0.6): React hooks for chat UI
-- `@modelcontextprotocol/sdk` (1.1.0): MCP client for external tool connections
-- `mcp-remote`: Remote MCP server connections via HTTP
+- `ai` (5.x): Vercel AI SDK for streaming
+- `@ai-sdk/anthropic` (2.x): Anthropic provider for Claude
+- `@ai-sdk/react` (2.x): React hooks for chat UI
+- `mcp-use` (1.2.2): Multi-server MCP client (HTTP, SSE, STDIO)
+- `@modelcontextprotocol/sdk` (1.20.x): MCP protocol types
 
 ### Workflow & Visualization
 - `@xyflow/react` (12.9.2): Interactive workflow diagrams with ReactFlow
 - `dagre` (0.8.5): Graph layout algorithm for workflow canvas
-- `recharts` (2.15.1): Only allowed charting library for data visualizations
+- `recharts` (3.x): Only allowed charting library for data visualizations
 - `html-to-image` (1.11.13): Export visualizations as PNG/SVG
 
 ### UI Components
@@ -483,7 +483,7 @@ Keep commit messages and PR descriptions clean and professional without any AI a
 - **Multi-server MCP**: Manager connects to ALL servers, gracefully handles failures
 - **Tool namespacing**: Prevents conflicts between servers (e.g., `sleepyrat__analyze`)
 - **Prompt caching**: Anthropic ephemeral cache for system prompt + history
-- **Token management**: Auto-summarization at 100k token threshold
+- **Token management**: Auto-summarization at 30k token threshold
 - **Workflow caching**: Client preserves complete graph during streaming
 - **Async insight extraction**: LLM-powered summaries via separate endpoint
 

@@ -47,3 +47,6 @@ next-env.d.ts
 
 #js files
 *.json
+
+# runtime output (cached analysis plans)
+/data/
