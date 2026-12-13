@@ -1,6 +1,8 @@
 # Contributing to Nula Labs
 
-Thank you for your interest in contributing to Nula Labs! We welcome contributions from the community.
+Thank you for your interest in contributing to Nula Labs!
+
+> **Status:** Nula Labs is a finished prototype and is not actively maintained. Issues and pull requests are still welcome, but replies may be slow. Forks are encouraged.
 
 ## How to Contribute
 
